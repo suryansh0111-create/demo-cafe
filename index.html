@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Books n Brew | Café for Book Lovers in Chandigarh</title>
+<meta name="description" content="Books n Brew is a cozy café in Sector-16D Chandigarh offering books, coffee, board games, art, and a relaxing cultural space.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --cream: #f5ede0;
+    --warm-white: #fdf8f0;
+    --coffee: #6b3f1f;
+    --dark-coffee: #3d1f0a;
+    --espresso: #1a0d05;
+    --caramel: #c4883a;
+    --gold: #d4a853;
+    --sage: #8a9e7a;
+    --dust: rgba(196,136,58,0.08);
+    --text-main: #2a1508;
+    --text-soft: #7a5a3a;
+    --text-muted: #b09070;
+    --glass: rgba(253,248,240,0.06);
+    --shadow: 0 8px 48px rgba(61,31,10,0.18);
+  }
+  [data-theme="dark"] {
+    --cream: #1a1008;
+    --warm-white: #120c04;
+    --coffee: #d4a853;
+    --dark-coffee: #e8c882;
+    --espresso: #f5ede0;
+    --caramel: #c4883a;
+    --gold: #e8c882;
+    --text-main: #f0e0c8;
+    --text-soft: #c8a878;
+    --text-muted: #907858;
+    --dust: rgba(196,136,58,0.05);
+    --glass: rgba(26,16,8,0.5);
+    --shadow: 0 8px 48px rgba(0,0,0,0.5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--warm-white);
+    color: var(--text-main);
+    overflow-x: hidden;
+    cursor: default;
+    transition: background 0.5s, color 0.5s;
+  }
+
+  /* CANVAS */
+  #bg-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+    opacity: 0.55;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: transparent;
+    transition: background 0.4s, backdrop-filter 0.4s, padding 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(253,248,240,0.88);
+    backdrop-filter: blur(16px);
+    padding: 0.8rem 4rem;
+    box-shadow: 0 2px 24px rgba(61,31,10,0.1);
+  }
+  [data-theme="dark"] nav.scrolled {
+    background: rgba(18,12,4,0.88);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--cream); letter-spacing: -0.02em;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  nav.scrolled .nav-logo { color: var(--coffee); }
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; font-weight: 300;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(245,237,224,0.8);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute;
+    bottom: -3px; left: 0; width: 0; height: 1px;
+    background: var(--caramel); transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+  nav.scrolled .nav-links a { color: var(--text-soft); }
+  nav.scrolled .nav-links a:hover { color: var(--coffee); }
+  .nav-controls { display: flex; gap: 1rem; align-items: center; }
+  .btn-icon {
+    background: transparent; border: 1px solid rgba(245,237,224,0.3);
+    color: rgba(245,237,224,0.8); width: 36px; height: 36px;
+    border-radius: 50%; cursor: pointer; font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+  }
+  .btn-icon:hover { background: var(--caramel); border-color: var(--caramel); color: white; }
+  nav.scrolled .btn-icon { border-color: rgba(61,31,10,0.3); color: var(--text-soft); }
+  .hamburger {
+    display: none; flex-direction: column; gap: 4px;
+    background: none; border: none; cursor: pointer; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: rgba(245,237,224,0.9); transition: all 0.3s;
+  }
+  nav.scrolled .hamburger span { background: var(--coffee); }
+
+  /* MOBILE MENU */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: var(--warm-white);
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 2.5rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--coffee);
+    text-decoration: none; font-style: italic;
+  }
+  .mobile-close {
+    position: absolute; top: 1.5rem; right: 2rem;
+    background: none; border: none; font-size: 2rem;
+    color: var(--coffee); cursor: pointer;
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 2; }
+
+  /* HERO */
+  #hero {
+    height: 100vh; min-height: 600px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+    background: linear-gradient(160deg, #1a0d05 0%, #3d1f0a 40%, #6b3f1f 100%);
+    overflow: hidden;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem; opacity: 0;
+    transform: translateY(20px);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 800; line-height: 0.95;
+    color: var(--cream); letter-spacing: -0.03em;
+    opacity: 0; transform: translateY(40px);
+  }
+  .hero-title span { color: var(--gold); font-style: italic; }
+  .hero-tagline {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-style: italic; color: rgba(245,237,224,0.7);
+    margin-top: 1.5rem; max-width: 480px;
+    opacity: 0; transform: translateY(30px);
+  }
+  .hero-buttons {
+    display: flex; gap: 1rem; margin-top: 3rem;
+    flex-wrap: wrap; justify-content: center;
+    opacity: 0; transform: translateY(30px);
+  }
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.9rem 2.5rem; border-radius: 2px;
+    background: var(--caramel); color: white; border: none;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.3s; display: inline-block;
+  }
+  .btn-primary:hover {
+    background: var(--gold); transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(196,136,58,0.4);
+  }
+  .btn-outline {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.9rem 2.5rem; border-radius: 2px;
+    background: transparent; color: var(--cream);
+    border: 1px solid rgba(245,237,224,0.4);
+    text-decoration: none; cursor: pointer;
+    transition: all 0.3s; display: inline-block;
+  }
+  .btn-outline:hover {
+    border-color: var(--cream); background: rgba(245,237,224,0.08);
+    transform: translateY(-2px);
+  }
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeIn 1s 2s forwards;
+    color: rgba(245,237,224,0.5);
+    font-family: 'DM Mono', monospace; font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, rgba(245,237,224,0.5), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { transform: scaleY(1); opacity: 0.5; }
+    50% { transform: scaleY(0.5); opacity: 1; }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* ABOUT */
+  #about {
+    padding: 8rem 4rem;
+    background: var(--warm-white);
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--caramel); margin-bottom: 1rem;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800; line-height: 1.1;
+    color: var(--text-main); letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+  }
+  .section-title em { color: var(--caramel); font-style: italic; }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+    max-width: 1200px; margin: 0 auto; align-items: center;
+  }
+  .about-text p {
+    font-size: 1.2rem; line-height: 1.8;
+    color: var(--text-soft); margin-bottom: 1.5rem;
+  }
+  .about-highlights {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem;
+  }
+  .highlight-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.1em;
+    padding: 0.5rem 1rem; border: 1px solid var(--caramel);
+    color: var(--caramel); border-radius: 2px;
+    background: transparent;
+  }
+  .bookshelf-visual {
+    position: relative; height: 380px;
+    background: linear-gradient(135deg, #3d1f0a, #6b3f1f);
+    border-radius: 4px; overflow: hidden;
+  }
+  .shelf {
+    position: absolute; left: 0; right: 0; height: 10px;
+    background: #5a2d10; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .shelf:nth-child(1) { bottom: 30%; }
+  .shelf:nth-child(2) { bottom: 60%; }
+  .shelf:nth-child(3) { bottom: 90%; }
+  .book-spine {
+    position: absolute; bottom: 0;
+    width: 28px; border-radius: 2px 2px 0 0;
+    transition: transform 0.3s;
+  }
+  .bookshelf-visual:hover .book-spine { transform: translateY(-6px); }
+
+  /* EXPERIENCE */
+  #experience {
+    padding: 8rem 4rem;
+    background: linear-gradient(180deg, var(--warm-white) 0%, #f0e4d0 100%);
+  }
+  [data-theme="dark"] #experience {
+    background: linear-gradient(180deg, var(--cream) 0%, #0f0904 100%);
+  }
+  .experience-header { text-align: center; margin-bottom: 5rem; }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+  }
+  .exp-card {
+    background: var(--warm-white);
+    border: 1px solid rgba(196,136,58,0.15);
+    border-radius: 4px; padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: default;
+  }
+  [data-theme="dark"] .exp-card { background: rgba(255,255,255,0.04); }
+  .exp-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(196,136,58,0.08), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .exp-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow);
+    border-color: var(--caramel);
+  }
+  .exp-card:hover::before { opacity: 1; }
+  .card-icon {
+    font-size: 2.5rem; margin-bottom: 1.2rem; display: block;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 600;
+    color: var(--text-main); margin-bottom: 0.6rem;
+  }
+  .card-desc { font-size: 1rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* MENU */
+  #menu {
+    padding: 8rem 4rem;
+    background: linear-gradient(135deg, #3d1f0a 0%, #1a0d05 100%);
+    color: var(--cream);
+  }
+  .menu-header { text-align: center; margin-bottom: 5rem; }
+  .menu-header .section-title { color: var(--cream); }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem; max-width: 900px; margin: 0 auto;
+  }
+  .menu-cat {
+    text-align: center; padding: 2rem;
+    border: 1px solid rgba(245,237,224,0.15); border-radius: 4px;
+    transition: all 0.3s;
+  }
+  .menu-cat:hover {
+    border-color: var(--gold);
+    background: rgba(212,168,83,0.08);
+    transform: translateY(-4px);
+  }
+  .menu-cat-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .menu-cat-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--cream); font-weight: 600;
+  }
+  .menu-items {
+    font-size: 0.85rem; color: rgba(245,237,224,0.5);
+    margin-top: 0.5rem; line-height: 1.7;
+    font-family: 'DM Mono', monospace;
+  }
+  .menu-cta { text-align: center; margin-top: 4rem; }
+  .btn-gold {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 1rem 3rem; background: var(--gold); color: #1a0d05;
+    border: none; border-radius: 2px; cursor: pointer;
+    text-decoration: none; display: inline-block; font-weight: 400;
+    transition: all 0.3s;
+  }
+  .btn-gold:hover {
+    background: var(--cream); transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(212,168,83,0.4);
+  }
+
+  /* COMMUNITY */
+  #community {
+    padding: 8rem 4rem;
+    background: var(--warm-white);
+  }
+  .community-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .community-card {
+    padding: 3rem; border: 1px solid rgba(196,136,58,0.2);
+    border-radius: 4px; position: relative;
+  }
+  [data-theme="dark"] .community-card { background: rgba(255,255,255,0.03); }
+  .community-card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem; font-weight: 800; font-style: italic;
+    color: rgba(196,136,58,0.1); position: absolute;
+    top: 1rem; right: 2rem; line-height: 1;
+  }
+  .community-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; color: var(--text-main); margin-bottom: 1rem;
+  }
+  .community-card p { font-size: 1.1rem; color: var(--text-soft); line-height: 1.7; }
+  .art-gallery {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem; margin-top: 2rem;
+  }
+  .art-thumb {
+    aspect-ratio: 1; border-radius: 2px; overflow: hidden;
+    background: linear-gradient(135deg, var(--color1), var(--color2));
+    transition: transform 0.3s; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+  }
+  .art-thumb:hover { transform: scale(1.04); }
+
+  /* GAMES */
+  #games {
+    padding: 8rem 4rem;
+    background: linear-gradient(180deg, #f0e4d0 0%, var(--warm-white) 100%);
+  }
+  [data-theme="dark"] #games {
+    background: linear-gradient(180deg, #0f0904 0%, var(--cream) 100%);
+  }
+  .games-header { text-align: center; margin-bottom: 5rem; }
+  .games-grid {
+    display: flex; flex-wrap: wrap; gap: 1.5rem;
+    justify-content: center; max-width: 900px; margin: 0 auto;
+  }
+  .game-pill {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 1rem 2rem; border: 1px solid rgba(196,136,58,0.25);
+    border-radius: 999px; font-family: 'Crimson Pro', serif;
+    font-size: 1.05rem; color: var(--text-soft);
+    transition: all 0.3s; cursor: default;
+    background: var(--warm-white);
+  }
+  [data-theme="dark"] .game-pill { background: rgba(255,255,255,0.04); }
+  .game-pill:hover {
+    border-color: var(--caramel); color: var(--coffee);
+    transform: translateY(-3px); box-shadow: 0 8px 24px rgba(196,136,58,0.15);
+    background: rgba(196,136,58,0.06);
+  }
+  .game-pill span { font-size: 1.4rem; }
+
+  /* GALLERY */
+  #gallery {
+    padding: 8rem 4rem;
+    background: var(--warm-white);
+  }
+  .gallery-header { text-align: center; margin-bottom: 4rem; }
+  .masonry {
+    columns: 3; column-gap: 1.2rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .masonry-item {
+    break-inside: avoid; margin-bottom: 1.2rem;
+    border-radius: 4px; overflow: hidden;
+    position: relative; cursor: pointer;
+  }
+  .masonry-item .fake-img {
+    width: 100%; display: block;
+    transition: transform 0.5s cubic-bezier(0.23,1,0.32,1);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem;
+  }
+  .masonry-item:hover .fake-img { transform: scale(1.05); }
+  .masonry-item::after {
+    content: '🔍'; position: absolute; inset: 0;
+    background: rgba(61,31,10,0.6); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; opacity: 0; transition: opacity 0.3s;
+    border-radius: 4px;
+  }
+  .masonry-item:hover::after { opacity: 1; }
+
+  /* LOCATION */
+  #location {
+    padding: 8rem 4rem;
+    background: linear-gradient(135deg, #3d1f0a, #1a0d05);
+    color: var(--cream);
+  }
+  .location-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+    max-width: 1200px; margin: 0 auto; align-items: start;
+  }
+  .location-info .section-title { color: var(--cream); }
+  .location-detail {
+    display: flex; align-items: flex-start; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .location-detail-icon { font-size: 1.2rem; margin-top: 2px; }
+  .location-detail-text {
+    font-size: 1.05rem; color: rgba(245,237,224,0.75); line-height: 1.6;
+  }
+  .location-detail-text strong { color: var(--cream); }
+  .map-embed {
+    border-radius: 4px; overflow: hidden;
+    border: 1px solid rgba(245,237,224,0.15);
+    height: 350px;
+  }
+  .map-embed iframe { width: 100%; height: 100%; border: none; }
+
+  /* FOOTER */
+  footer {
+    background: var(--espresso);
+    padding: 4rem 4rem 2rem;
+    color: rgba(245,237,224,0.6);
+    position: relative; overflow: hidden;
+  }
+  [data-theme="dark"] footer { background: #0a0503; }
+  footer::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c4883a' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem;
+    max-width: 1200px; margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .footer-brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--cream); margin-bottom: 0.75rem;
+  }
+  .footer-brand-desc {
+    font-size: 0.95rem; line-height: 1.7; max-width: 280px;
+  }
+  .footer-socials { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 2px;
+    border: 1px solid rgba(245,237,224,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; text-decoration: none; color: rgba(245,237,224,0.6);
+    transition: all 0.3s;
+  }
+  .social-btn:hover {
+    border-color: var(--caramel); color: var(--caramel); background: rgba(196,136,58,0.1);
+  }
+  .footer-col h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--caramel); margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.6rem; }
+  .footer-col ul a {
+    font-size: 0.95rem; color: rgba(245,237,224,0.55);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: var(--cream); }
+  .footer-bottom {
+    border-top: 1px solid rgba(245,237,224,0.08);
+    margin-top: 3rem; padding-top: 1.5rem;
+    text-align: center; font-family: 'DM Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.1em;
+    color: rgba(245,237,224,0.3);
+    position: relative; z-index: 1;
+  }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(40px); }
+
+  /* DIVIDER */
+  .divider {
+    width: 60px; height: 2px; background: var(--caramel);
+    margin: 1.5rem 0;
+  }
+  .divider.center { margin: 1.5rem auto; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.8rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    #about, #experience, #menu, #community, #games, #gallery, #location { padding: 5rem 1.5rem; }
+    footer { padding: 3rem 1.5rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .community-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .location-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .masonry { columns: 2; }
+    .art-gallery { grid-template-columns: repeat(3,1fr); }
+    .bookshelf-visual { height: 280px; }
+  }
+  @media (max-width: 540px) {
+    .masonry { columns: 1; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .hero-buttons { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Books n Brew</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#games">Games</a></li>
+    <li><a href="#location">Visit</a></li>
+  </ul>
+  <div class="nav-controls">
+    <button class="btn-icon" id="themeToggle" title="Toggle theme">🌙</button>
+    <button class="btn-icon" id="musicToggle" title="Toggle music">♪</button>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#about" class="mobile-nav-link">About</a>
+  <a href="#experience" class="mobile-nav-link">Experience</a>
+  <a href="#menu" class="mobile-nav-link">Menu</a>
+  <a href="#community" class="mobile-nav-link">Community</a>
+  <a href="#games" class="mobile-nav-link">Games</a>
+  <a href="#gallery" class="mobile-nav-link">Gallery</a>
+  <a href="#location" class="mobile-nav-link">Visit Us</a>
+</div>
+
+<!-- THREE.JS CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow" id="heroEyebrow">Chandigarh's favourite reading nook</div>
+  <h1 class="hero-title" id="heroTitle">Books<br><span>n Brew</span></h1>
+  <p class="hero-tagline" id="heroTagline">A café for thinkers, readers, &amp; dreamers.</p>
+  <div class="hero-buttons" id="heroButtons">
+    <a href="#menu" class="btn-primary">Explore Menu</a>
+    <a href="#location" class="btn-outline">Visit Us</a>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <span class="section-label">Our Story</span>
+      <h2 class="section-title">More than<br><em>just a café.</em></h2>
+      <div class="divider"></div>
+      <p>Books n Brew is not just a café — it's a cultural hub and a home away from home. With rustic wooden interiors, unconventional seating, wall art, and a rich collection of books, it creates the perfect space for conversations, creativity, and quiet reading.</p>
+      <p>Whether you're here to lose yourself in a novel, sketch your next masterpiece, or simply sip something warm and think — this is your space.</p>
+      <div class="about-highlights">
+        <span class="highlight-tag">📚 1000+ Books</span>
+        <span class="highlight-tag">🌐 Free WiFi</span>
+        <span class="highlight-tag">🎲 Board Games</span>
+        <span class="highlight-tag">🎨 Art Wall</span>
+        <span class="highlight-tag">🛋️ Cozy Seating</span>
+        <span class="highlight-tag">☕ Chai Bar</span>
+      </div>
+    </div>
+    <div class="bookshelf-visual reveal" id="animatedShelf">
+      <!-- Books generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="experience-header reveal">
+    <span class="section-label">What We Offer</span>
+    <h2 class="section-title">The <em>Experience</em></h2>
+    <div class="divider center"></div>
+  </div>
+  <div class="cards-grid">
+    <div class="exp-card reveal">
+      <span class="card-icon">📖</span>
+      <div class="card-title">Free Books Library</div>
+      <div class="card-desc">Over 1000 titles across genres — fiction, philosophy, poetry, science, and more. Pick up, read, dream.</div>
+    </div>
+    <div class="exp-card reveal">
+      <span class="card-icon">🍵</span>
+      <div class="card-title">Chai Bar</div>
+      <div class="card-desc">From masala chai to kulhad chai, green tea lattes and herbal brews — your warm companion.</div>
+    </div>
+    <div class="exp-card reveal">
+      <span class="card-icon">🎲</span>
+      <div class="card-title">Board Games Zone</div>
+      <div class="card-desc">Chess, Scrabble, Monopoly, Snakes & Ladders and more. Unplug and play the old-fashioned way.</div>
+    </div>
+    <div class="exp-card reveal">
+      <span class="card-icon">🎨</span>
+      <div class="card-title">Art Wall</div>
+      <div class="card-desc">A living gallery curated by local artists and photographers. The wall changes. The stories remain.</div>
+    </div>
+    <div class="exp-card reveal">
+      <span class="card-icon">🔄</span>
+      <div class="card-title">Barter Station</div>
+      <div class="card-desc">Take something you love, leave something useful behind. An economy of generosity and curiosity.</div>
+    </div>
+    <div class="exp-card reveal">
+      <span class="card-icon">🎱</span>
+      <div class="card-title">Pool Table</div>
+      <div class="card-desc">Challenge your friends to a round of billiards. Competitive or casual, the green felt awaits.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <span class="section-label" style="color:var(--gold)">What We Serve</span>
+    <h2 class="section-title">Our <em>Menu</em></h2>
+    <div class="divider center" style="background:var(--gold)"></div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-cat reveal">
+      <div class="menu-cat-icon">☕</div>
+      <div class="menu-cat-name">Coffee</div>
+      <div class="menu-items">Espresso · Cappuccino<br>Cold Brew · Latte · Mocha</div>
+    </div>
+    <div class="menu-cat reveal">
+      <div class="menu-cat-icon">🍵</div>
+      <div class="menu-cat-name">Chai Bar</div>
+      <div class="menu-items">Masala Chai · Adrak Chai<br>Kulhad · Green Tea</div>
+    </div>
+    <div class="menu-cat reveal">
+      <div class="menu-cat-icon">🍜</div>
+      <div class="menu-cat-name">Maggi</div>
+      <div class="menu-items">Classic · Butter<br>Cheese · Masala Twist</div>
+    </div>
+    <div class="menu-cat reveal">
+      <div class="menu-cat-icon">🥪</div>
+      <div class="menu-cat-name">Snacks</div>
+      <div class="menu-items">Toast · Sandwiches<br>Puffs · Poha · Upma</div>
+    </div>
+  </div>
+  <div class="menu-cta reveal">
+    <a href="https://booksnbrew.dotpe.in" target="_blank" class="btn-gold">View Full Menu ↗</a>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div style="text-align:center;margin-bottom:4rem" class="reveal">
+    <span class="section-label">Creative Spaces</span>
+    <h2 class="section-title">Our <em>Community</em></h2>
+    <div class="divider center"></div>
+  </div>
+  <div class="community-grid">
+    <div class="community-card reveal">
+      <div class="community-card-num">01</div>
+      <h3>🎨 Art Wall</h3>
+      <p>A rotating gallery where photographers, painters, and local artists display their work. Each visit reveals something new. Each story deserves a wall.</p>
+      <div class="art-gallery">
+        <div class="art-thumb" style="--color1:#c4883a;--color2:#8a5c1a;height:80px">🖼️</div>
+        <div class="art-thumb" style="--color1:#8a9e7a;--color2:#556644;height:80px">🌿</div>
+        <div class="art-thumb" style="--color1:#6b3f1f;--color2:#3d1f0a;height:80px">📸</div>
+        <div class="art-thumb" style="--color1:#d4a853;--color2:#c4883a;height:80px">✏️</div>
+        <div class="art-thumb" style="--color1:#7a5a3a;--color2:#3d1f0a;height:80px">🎭</div>
+        <div class="art-thumb" style="--color1:#3d1f0a;--color2:#1a0d05;height:80px">🌙</div>
+      </div>
+    </div>
+    <div class="community-card reveal">
+      <div class="community-card-num">02</div>
+      <h3>🔄 Barter Station</h3>
+      <p>Take something you love — a book, a trinket, a piece of art. Leave something useful behind. This station runs on generosity, curiosity, and trust.</p>
+      <br>
+      <p style="font-style:italic;color:var(--caramel);font-family:'Playfair Display',serif;font-size:1.1rem">"One person's shelf clutter is another's treasure."</p>
+      <br>
+      <p>The barter station changes daily. Every item has a story. You can be part of that story.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="games">
+  <div class="games-header reveal">
+    <span class="section-label">Play & Connect</span>
+    <h2 class="section-title"><em>Game</em> Zone</h2>
+    <div class="divider center"></div>
+    <p style="color:var(--text-soft);font-size:1.1rem;margin-top:1rem">Put the phone down. Pick up the board.</p>
+  </div>
+  <div class="games-grid">
+    <div class="game-pill reveal"><span>♟️</span> Chess</div>
+    <div class="game-pill reveal"><span>🔤</span> Scrabble</div>
+    <div class="game-pill reveal"><span>🏦</span> Monopoly</div>
+    <div class="game-pill reveal"><span>🐍</span> Snakes & Ladders</div>
+    <div class="game-pill reveal"><span>🎱</span> Pool Table</div>
+    <div class="game-pill reveal"><span>🃏</span> Cards</div>
+    <div class="game-pill reveal"><span>🎯</span> Carom</div>
+    <div class="game-pill reveal"><span>🧩</span> Puzzles</div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <span class="section-label">Inside the Café</span>
+    <h2 class="section-title">A <em>Glimpse</em> Within</h2>
+    <div class="divider center"></div>
+  </div>
+  <div class="masonry" id="masonry">
+    <!-- Generated by JS -->
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="location-grid">
+    <div class="location-info reveal">
+      <span class="section-label" style="color:var(--gold)">Find Us</span>
+      <h2 class="section-title" style="color:var(--cream)">Come <em>Visit</em></h2>
+      <div class="divider" style="background:var(--gold)"></div>
+      <div class="location-detail">
+        <span class="location-detail-icon">📍</span>
+        <div class="location-detail-text">
+          <strong>SCO 8, 1st Floor, Udyan Path</strong><br>
+          Sector 16D, Chandigarh — 160015
+        </div>
+      </div>
+      <div class="location-detail">
+        <span class="location-detail-icon">🕒</span>
+        <div class="location-detail-text">
+          <strong>Open Daily</strong><br>
+          9:00 AM – 11:00 PM
+        </div>
+      </div>
+      <div class="location-detail">
+        <span class="location-detail-icon">📞</span>
+        <div class="location-detail-text">
+          <strong><a href="tel:01725276161" style="color:var(--gold);text-decoration:none">0172-527-6161</a></strong>
+        </div>
+      </div>
+      <br>
+      <a href="https://maps.google.com?q=SCO+8+Sector+16D+Chandigarh" target="_blank" class="btn-gold">Get Directions ↗</a>
+    </div>
+    <div class="map-embed reveal">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3432.4120876258!2d76.78698!3d30.73800!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390fed0be66ef96b%3A0xa5ff67f9527df11c!2sSector%2016D%2C%20Chandigarh!5e0!3m2!1sen!2sin!4v1700000000000"
+        allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        title="Books n Brew Location">
+      </iframe>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">Books n Brew</div>
+      <p class="footer-brand-desc">A café for thinkers, readers, and dreamers. Find us in Sector 16D, Chandigarh.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn" title="Instagram">📸</a>
+        <a href="#" class="social-btn" title="Facebook">📘</a>
+        <a href="#" class="social-btn" title="Twitter">🐦</a>
+        <a href="https://booksnbrew.dotpe.in" class="social-btn" title="Menu">🍽️</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#community">Community</a></li>
+        <li><a href="#games">Games</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Hours</h4>
+      <ul>
+        <li><a href="#">Mon – Sun</a></li>
+        <li><a href="#">9:00 AM</a></li>
+        <li><a href="#">11:00 PM</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:01725276161">0172-527-6161</a></li>
+        <li><a href="#location">Sector 16D</a></li>
+        <li><a href="#location">Chandigarh</a></li>
+        <li><a href="https://booksnbrew.dotpe.in" target="_blank">Order Online</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 Books n Brew — All rights reserved · Crafted with ☕ &amp; 📚 in Chandigarh
+  </div>
+</footer>
+
+<script>
+/* =================== THREE.JS BACKGROUND =================== */
+const canvas = document.getElementById('bg-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.z = 20;
+
+// Warm dust particles
+const particleCount = 200;
+const positions = new Float32Array(particleCount * 3);
+const sizes = new Float32Array(particleCount);
+for (let i = 0; i < particleCount; i++) {
+  positions[i * 3] = (Math.random() - 0.5) * 60;
+  positions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+  positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+  sizes[i] = Math.random() * 3 + 1;
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+pGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+const pMat = new THREE.PointsMaterial({ color: 0xd4a853, size: 0.12, transparent: true, opacity: 0.55 });
+const particles = new THREE.Points(pGeo, pMat);
+scene.add(particles);
+
+// Floating book shapes
+const bookColors = [0x8b4513, 0x6b3f1f, 0xc4883a, 0x5a2d10, 0x3d1f0a, 0x9c6a35];
+const books = [];
+for (let i = 0; i < 14; i++) {
+  const w = 0.8 + Math.random() * 0.6;
+  const h = 1.1 + Math.random() * 0.5;
+  const d = 0.12 + Math.random() * 0.1;
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mat = new THREE.MeshBasicMaterial({ color: bookColors[i % bookColors.length], transparent: true, opacity: 0.25 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(
+    (Math.random() - 0.5) * 40,
+    (Math.random() - 0.5) * 25,
+    (Math.random() - 0.5) * 10 - 5
+  );
+  mesh.rotation.set(Math.random() * 0.5, Math.random() * 0.5, Math.random() * 0.3);
+  mesh.userData = { speedY: (Math.random() - 0.5) * 0.003, rotSpeed: (Math.random() - 0.5) * 0.003 };
+  scene.add(mesh);
+  books.push(mesh);
+}
+
+let t = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  t += 0.003;
+  particles.rotation.y += 0.0005;
+  particles.rotation.x += 0.0002;
+  books.forEach((b, i) => {
+    b.position.y += b.userData.speedY;
+    b.rotation.y += b.userData.rotSpeed;
+    b.rotation.x += b.userData.rotSpeed * 0.5;
+    if (b.position.y > 15) b.position.y = -15;
+    if (b.position.y < -15) b.position.y = 15;
+  });
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* =================== NAVBAR =================== */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* =================== HAMBURGER =================== */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.add('open');
+});
+document.getElementById('mobileClose').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.remove('open');
+});
+document.querySelectorAll('.mobile-nav-link').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'));
+});
+
+/* =================== THEME TOGGLE =================== */
+const themeBtn = document.getElementById('themeToggle');
+let dark = false;
+themeBtn.addEventListener('click', () => {
+  dark = !dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+  themeBtn.textContent = dark ? '☀️' : '🌙';
+});
+
+/* =================== MUSIC TOGGLE =================== */
+let musicOn = false;
+let audioCtx = null;
+let musicOscillators = [];
+const musicBtn = document.getElementById('musicToggle');
+
+function startAmbient() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const frequencies = [130.8, 164.8, 196.0, 261.6]; // C E G C chord
+  frequencies.forEach(freq => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.018, audioCtx.currentTime);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    musicOscillators.push({ osc, gain });
+  });
+}
+
+function stopAmbient() {
+  musicOscillators.forEach(({ osc, gain }) => {
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
+    osc.stop(audioCtx.currentTime + 1.6);
+  });
+  musicOscillators = [];
+}
+
+musicBtn.addEventListener('click', () => {
+  musicOn = !musicOn;
+  if (musicOn) { startAmbient(); musicBtn.style.background = 'var(--caramel)'; musicBtn.textContent = '♫'; }
+  else { stopAmbient(); musicBtn.style.background = ''; musicBtn.textContent = '♪'; }
+});
+
+/* =================== HERO ANIMATION =================== */
+window.addEventListener('load', () => {
+  const tl = gsap.timeline({ delay: 0.3 });
+  tl.to('#heroEyebrow', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' })
+    .to('#heroTitle', { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, '-=0.4')
+    .to('#heroTagline', { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' }, '-=0.5')
+    .to('#heroButtons', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.4');
+});
+
+/* =================== SCROLL REVEAL =================== */
+gsap.registerPlugin(ScrollTrigger);
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity: 0, y: 50 },
+    {
+      opacity: 1, y: 0, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' },
+      delay: (i % 4) * 0.08
+    }
+  );
+});
+
+/* =================== BOOKSHELF VISUAL =================== */
+const shelf = document.getElementById('animatedShelf');
+const colors = ['#8b4513','#c4883a','#6b3f1f','#d4a853','#5a2d10','#9c6a35','#7a4a20','#e8c882','#3d1f0a','#b07040'];
+const heights = [120,95,110,135,100,125,90,115,105,130];
+const shelves = [30, 60, 90]; // bottom % positions for 3 shelves
+
+shelves.forEach((bottom, si) => {
+  const shelfEl = document.createElement('div');
+  shelfEl.className = 'shelf';
+  shelfEl.style.bottom = bottom + '%';
+  shelf.appendChild(shelfEl);
+});
+
+// Add books on each shelf row
+for (let row = 0; row < 3; row++) {
+  const bookCount = 8 + row;
+  const bottomPx = [38, 110, 185][row];
+  for (let b = 0; b < bookCount; b++) {
+    const bookEl = document.createElement('div');
+    bookEl.className = 'book-spine';
+    const w = 16 + Math.floor(Math.random() * 14);
+    const h = heights[b % heights.length] - row * 15;
+    bookEl.style.cssText = `
+      left: ${b * (w + 3) + 8}px;
+      bottom: ${bottomPx}px;
+      width: ${w}px;
+      height: ${h}px;
+      background: ${colors[b % colors.length]};
+      opacity: 0.9;
+    `;
+    shelf.appendChild(bookEl);
+  }
+}
+
+/* =================== MASONRY GALLERY =================== */
+const galleryData = [
+  { emoji: '📚', color1: '#6b3f1f', color2: '#3d1f0a', h: 280, label: 'Bookshelves' },
+  { emoji: '☕', color1: '#c4883a', color2: '#8b4513', h: 200, label: 'Coffee' },
+  { emoji: '🎨', color1: '#8a9e7a', color2: '#556644', h: 320, label: 'Art Wall' },
+  { emoji: '🛋️', color1: '#d4a853', color2: '#c4883a', h: 220, label: 'Seating' },
+  { emoji: '📖', color1: '#5a2d10', color2: '#1a0d05', h: 260, label: 'Reading Nook' },
+  { emoji: '🕯️', color1: '#9c6a35', color2: '#6b3f1f', h: 190, label: 'Ambiance' },
+  { emoji: '🎲', color1: '#7a4a20', color2: '#3d1f0a', h: 300, label: 'Game Zone' },
+  { emoji: '🌿', color1: '#6b7c5a', color2: '#3d4a2a', h: 240, label: 'Greenery' },
+  { emoji: '🖼️', color1: '#b07040', color2: '#7a4a20', h: 180, label: 'Artwork' },
+];
+
+const masonry = document.getElementById('masonry');
+galleryData.forEach(item => {
+  const div = document.createElement('div');
+  div.className = 'masonry-item reveal';
+  div.innerHTML = `<div class="fake-img" style="height:${item.h}px;background:linear-gradient(135deg,${item.color1},${item.color2});flex-direction:column;gap:8px">
+    <span style="font-size:3rem">${item.emoji}</span>
+    <span style="font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,237,224,0.6)">${item.label}</span>
+  </div>`;
+  masonry.appendChild(div);
+});
+
+/* =================== SMOOTH SCROLL =================== */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>
